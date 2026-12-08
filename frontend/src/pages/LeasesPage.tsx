@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, Plus, XCircle } from 'lucide-react';
 import { api, getErrorMessage } from '../api/client';
@@ -203,6 +204,14 @@ export function LeasesPage() {
                     </option>
                   ))}
                 </select>
+                {(!availProps || availProps.length === 0) && (
+                  <p className="mt-1 text-xs text-amber-700">
+                    No available properties found.{' '}
+                    <Link to="/properties" onClick={() => setModalOpen(false)} className="font-semibold underline">
+                      Add a property first →
+                    </Link>
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Tenant</label>
@@ -219,6 +228,14 @@ export function LeasesPage() {
                     </option>
                   ))}
                 </select>
+                {(!tenantsList || tenantsList.length === 0) && (
+                  <p className="mt-1 text-xs text-amber-700">
+                    No tenants added yet.{' '}
+                    <Link to="/tenants" onClick={() => setModalOpen(false)} className="font-semibold underline">
+                      Add a tenant first →
+                    </Link>
+                  </p>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -288,8 +305,8 @@ export function LeasesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={createMutation.isPending}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white"
+                  disabled={createMutation.isPending || !form.property_id || !form.tenant_id}
+                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white disabled:opacity-50"
                 >
                   Create Lease
                 </button>
