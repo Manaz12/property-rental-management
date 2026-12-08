@@ -30,7 +30,7 @@ def list_properties(
     sort_order: str = Query(default="desc"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[PropertyOut]:
     return PropertyService(db).list_properties(
@@ -42,6 +42,7 @@ def list_properties(
         sort_order=sort_order,
         page=page,
         page_size=page_size,
+        owner_id=admin.id,
     )
 
 
@@ -53,10 +54,10 @@ def list_properties(
 )
 def create_property(
     payload: PropertyCreate,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> PropertyOut:
-    return PropertyService(db).create_property(payload)
+    return PropertyService(db).create_property(payload, owner_id=admin.id)
 
 
 @router.get(
@@ -67,10 +68,10 @@ def create_property(
 )
 def get_property(
     property_id: int,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> PropertyDetailOut:
-    return PropertyService(db).get_property_detail(property_id)
+    return PropertyService(db).get_property_detail(property_id, owner_id=admin.id)
 
 
 @router.put(
@@ -81,10 +82,10 @@ def get_property(
 def update_property(
     property_id: int,
     payload: PropertyUpdate,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> PropertyOut:
-    return PropertyService(db).update_property(property_id, payload)
+    return PropertyService(db).update_property(property_id, payload, owner_id=admin.id)
 
 
 @router.delete(
@@ -94,8 +95,8 @@ def update_property(
 )
 def delete_property(
     property_id: int,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
-    PropertyService(db).delete_property(property_id)
+    PropertyService(db).delete_property(property_id, owner_id=admin.id)
     return MessageResponse(message="Property deleted successfully.")

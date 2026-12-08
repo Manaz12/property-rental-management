@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date, timedelta
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
@@ -26,22 +26,28 @@ class DashboardService:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def get_overview(self) -> DashboardOverviewResponse:
+    def get_overview(self, owner_id: Optional[int] = None) -> DashboardOverviewResponse:
         today = date.today()
-        properties = list(self.db.scalars(select(Property)).all())
-        active_leases = list(
-            self.db.scalars(select(Lease).where(Lease.status == "ACTIVE")).all()
+        prop_stmt = select(Property)
+        lease_stmt = select(Lease).join(Lease.property).where(Lease.status == "ACTIVE")
+        pay_stmt = (
+            select(Payment)
+            .join(Payment.lease)
+            .join(Lease.property)
+            .options(
+                joinedload(Payment.lease).joinedload(Lease.property),
+                joinedload(Payment.lease).joinedload(Lease.tenant),
+            )
+            .where(Payment.status != "VOID")
         )
-        payments = list(
-            self.db.scalars(
-                select(Payment)
-                .options(
-                    joinedload(Payment.lease).joinedload(Lease.property),
-                    joinedload(Payment.lease).joinedload(Lease.tenant),
-                )
-                .where(Payment.status != "VOID")
-            ).all()
-        )
+        if owner_id is not None:
+            prop_stmt = prop_stmt.where(Property.owner_id == owner_id)
+            lease_stmt = lease_stmt.where(Property.owner_id == owner_id)
+            pay_stmt = pay_stmt.where(Property.owner_id == owner_id)
+
+        properties = list(self.db.scalars(prop_stmt).all())
+        active_leases = list(self.db.scalars(lease_stmt).all())
+        payments = list(self.db.scalars(pay_stmt).all())
 
         total_props = len(properties)
         occupied_props = sum(1 for p in properties if p.status == "OCCUPIED")
@@ -174,11 +180,14 @@ class DashboardService:
             top_late_payers=top_late_payers,
         )
 
-    def get_collection_trend(self, months: int = 6) -> List[CollectionTrendPoint]:
+    def get_collection_trend(
+        self, months: int = 6, owner_id: Optional[int] = None
+    ) -> List[CollectionTrendPoint]:
         today = date.today()
-        payments = list(
-            self.db.scalars(select(Payment).where(Payment.status != "VOID")).all()
-        )
+        stmt = select(Payment).join(Payment.lease).join(Lease.property).where(Payment.status != "VOID")
+        if owner_id is not None:
+            stmt = stmt.where(Property.owner_id == owner_id)
+        payments = list(self.db.scalars(stmt).all())
 
         # Build ordered list of last N months
         month_keys: List[str] = []
@@ -209,17 +218,21 @@ class DashboardService:
             for k in month_keys
         ]
 
-    def get_ageing_buckets(self) -> List[AgeingBucket]:
+    def get_ageing_buckets(self, owner_id: Optional[int] = None) -> List[AgeingBucket]:
         today = date.today()
-        overdue_payments = list(
-            self.db.scalars(
-                select(Payment).where(
-                    Payment.status.in_(["OVERDUE", "PARTIAL"]),
-                    Payment.due_date < today,
-                    Payment.amount_paid < Payment.amount_due,
-                )
-            ).all()
+        stmt = (
+            select(Payment)
+            .join(Payment.lease)
+            .join(Lease.property)
+            .where(
+                Payment.status.in_(["OVERDUE", "PARTIAL"]),
+                Payment.due_date < today,
+                Payment.amount_paid < Payment.amount_due,
+            )
         )
+        if owner_id is not None:
+            stmt = stmt.where(Property.owner_id == owner_id)
+        overdue_payments = list(self.db.scalars(stmt).all())
 
         buckets = {
             "1-7 days": {"count": 0, "amount": 0.0},

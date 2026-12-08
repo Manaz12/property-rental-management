@@ -83,6 +83,7 @@ def seed_database(db: Session) -> None:
             security_deposit=dep,
             status=st,
             description=desc,
+            owner_id=admin_user.id,
         )
         db.add(p)
         props.append(p)
@@ -110,6 +111,7 @@ def seed_database(db: Session) -> None:
             id_proof_number=idp,
             emergency_contact=emerg,
             user_id=uid,
+            owner_id=admin_user.id,
         )
         db.add(t)
         tenants.append(t)

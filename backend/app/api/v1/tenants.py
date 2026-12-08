@@ -24,10 +24,12 @@ def list_tenants(
     search: Optional[str] = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[TenantOut]:
-    return TenantService(db).list_tenants(search=search, page=page, page_size=page_size)
+    return TenantService(db).list_tenants(
+        search=search, page=page, page_size=page_size, owner_id=admin.id
+    )
 
 
 @router.post(
@@ -38,10 +40,10 @@ def list_tenants(
 )
 def create_tenant(
     payload: TenantCreate,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> TenantOut:
-    return TenantService(db).create_tenant(payload)
+    return TenantService(db).create_tenant(payload, owner_id=admin.id)
 
 
 @router.get(
@@ -51,10 +53,10 @@ def create_tenant(
 )
 def get_tenant(
     tenant_id: int,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> TenantOut:
-    return TenantService(db).get_tenant(tenant_id)
+    return TenantService(db).get_tenant(tenant_id, owner_id=admin.id)
 
 
 @router.put(
@@ -65,10 +67,10 @@ def get_tenant(
 def update_tenant(
     tenant_id: int,
     payload: TenantUpdate,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> TenantOut:
-    return TenantService(db).update_tenant(tenant_id, payload)
+    return TenantService(db).update_tenant(tenant_id, payload, owner_id=admin.id)
 
 
 @router.delete(
@@ -78,8 +80,8 @@ def update_tenant(
 )
 def delete_tenant(
     tenant_id: int,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
-    TenantService(db).delete_tenant(tenant_id)
+    TenantService(db).delete_tenant(tenant_id, owner_id=admin.id)
     return MessageResponse(message="Tenant deleted successfully.")

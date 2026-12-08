@@ -28,20 +28,27 @@ class TenantRepository:
         search: Optional[str] = None,
         page: int = 1,
         page_size: int = 10,
+        owner_id: Optional[int] = None,
     ) -> Tuple[List[Tenant], int]:
         stmt = select(Tenant)
         count_stmt = select(func.count()).select_from(Tenant)
 
+        filters = []
+        if owner_id is not None:
+            filters.append(Tenant.owner_id == owner_id)
         if search:
             like = f"%{search.strip()}%"
-            filt = or_(
-                Tenant.full_name.ilike(like),
-                Tenant.email.ilike(like),
-                Tenant.phone.ilike(like),
-                Tenant.id_proof_number.ilike(like),
+            filters.append(
+                or_(
+                    Tenant.full_name.ilike(like),
+                    Tenant.email.ilike(like),
+                    Tenant.phone.ilike(like),
+                    Tenant.id_proof_number.ilike(like),
+                )
             )
-            stmt = stmt.where(filt)
-            count_stmt = count_stmt.where(filt)
+        if filters:
+            stmt = stmt.where(*filters)
+            count_stmt = count_stmt.where(*filters)
 
         total = self.db.scalar(count_stmt) or 0
         offset = (page - 1) * page_size

@@ -12,7 +12,7 @@ from app.models.tenant import Tenant
 
 
 def test_dashboard_and_risk_score(
-    client: TestClient, db_session: Session, admin_headers: dict[str, str]
+    client: TestClient, db_session: Session, admin_user, admin_headers: dict[str, str]
 ) -> None:
     prop = Property(
         title="Park View 2B",
@@ -24,12 +24,14 @@ def test_dashboard_and_risk_score(
         monthly_rent=2500.0,
         security_deposit=5000.0,
         status="OCCUPIED",
+        owner_id=admin_user.id,
     )
     tenant = Tenant(
         full_name="Maya Lin",
         email="maya@example.com",
         phone="+1-555-9999",
         id_proof_number="DL-9999",
+        owner_id=admin_user.id,
     )
     db_session.add_all([prop, tenant])
     db_session.flush()

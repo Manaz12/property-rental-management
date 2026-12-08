@@ -49,6 +49,7 @@ def list_payments(
         tenant_id=effective_tenant_id,
         page=page,
         page_size=page_size,
+        owner_id=None if is_tenant else current_user.id,
     )
 
 
@@ -75,10 +76,10 @@ def create_payment(
 def generate_dues(
     year: Optional[int] = Query(default=None, ge=2020, le=2100),
     month: Optional[int] = Query(default=None, ge=1, le=12),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> GenerateDuesResponse:
-    return PaymentService(db).generate_monthly_dues(year=year, month=month)
+    return PaymentService(db).generate_monthly_dues(year=year, month=month, owner_id=admin.id)
 
 
 @router.get(
@@ -90,7 +91,7 @@ def export_payments_csv(
     month: Optional[str] = Query(default=None),
     property_id: Optional[int] = Query(default=None),
     tenant_id: Optional[int] = Query(default=None),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> Response:
     csv_data = PaymentService(db).export_csv(
@@ -98,6 +99,7 @@ def export_payments_csv(
         month=month,
         property_id=property_id,
         tenant_id=tenant_id,
+        owner_id=admin.id,
     )
     return Response(
         content=csv_data,

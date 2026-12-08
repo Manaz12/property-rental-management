@@ -27,4 +27,6 @@ class User(Base):
         nullable=False,
     )
 
-    tenant: Mapped[Optional["Tenant"]] = relationship("Tenant", back_populates="user", uselist=False)
+    tenant: Mapped[Optional["Tenant"]] = relationship(
+        "Tenant", back_populates="user", foreign_keys="[Tenant.user_id]", uselist=False
+    )

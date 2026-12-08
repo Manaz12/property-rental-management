@@ -41,6 +41,7 @@ def list_leases(
         tenant_id=effective_tenant_id,
         page=page,
         page_size=page_size,
+        owner_id=None if is_tenant else current_user.id,
     )
 
 
@@ -53,10 +54,10 @@ def list_leases(
 )
 def create_lease(
     payload: LeaseCreate,
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> LeaseOut:
-    return LeaseService(db).create_lease(payload)
+    return LeaseService(db).create_lease(payload, owner_id=admin.id)
 
 
 @router.get(

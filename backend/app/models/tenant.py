@@ -27,13 +27,18 @@ class Tenant(Base):
     user_id: Mapped[Optional[int]] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), unique=True, nullable=True
     )
+    owner_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
 
-    user: Mapped[Optional["User"]] = relationship("User", back_populates="tenant")
+    user: Mapped[Optional["User"]] = relationship(
+        "User", back_populates="tenant", foreign_keys=[user_id]
+    )
     leases: Mapped[List["Lease"]] = relationship(
         "Lease", back_populates="tenant", cascade="all, delete-orphan"
     )

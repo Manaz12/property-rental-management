@@ -141,3 +141,41 @@ def test_tenant_data_isolation(
     assert client.get(f"/api/v1/payments/{p2.id}", headers=tenant_headers).status_code == 403
     assert client.get(f"/api/v1/payments/{p2.id}/receipt", headers=tenant_headers).status_code == 403
     assert client.get(f"/api/v1/tenants/{other_tenant.id}/risk-score", headers=tenant_headers).status_code == 403
+
+
+def test_admin_workspace_isolation(
+    client: TestClient, admin_headers: dict[str, str]
+) -> None:
+    # Admin 1 creates a property
+    res = client.post(
+        "/api/v1/properties",
+        headers=admin_headers,
+        json={
+            "title": "Admin1 Flat",
+            "address": "1 MG Road",
+            "city": "Bengaluru",
+            "state": "Karnataka",
+            "postal_code": "560001",
+            "property_type": "apartment",
+            "monthly_rent": 25000.0,
+            "security_deposit": 75000.0,
+        },
+    )
+    assert res.status_code == 201
+
+    # Admin 2 registers with their own email -> starts with clean 0-property workspace
+    reg2 = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "realowner@example.in",
+            "password": "Password@123",
+            "full_name": "Real Owner",
+            "role": "ADMIN",
+        },
+    )
+    assert reg2.status_code == 201
+    h2 = {"Authorization": f"Bearer {reg2.json()['access_token']}"}
+
+    props2 = client.get("/api/v1/properties", headers=h2)
+    assert props2.status_code == 200
+    assert props2.json()["total"] == 0

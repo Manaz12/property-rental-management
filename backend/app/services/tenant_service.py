@@ -24,8 +24,11 @@ class TenantService:
         search: Optional[str] = None,
         page: int = 1,
         page_size: int = 10,
+        owner_id: Optional[int] = None,
     ) -> PaginatedResponse[TenantOut]:
-        items, total = self.repo.list_tenants(search=search, page=page, page_size=page_size)
+        items, total = self.repo.list_tenants(
+            search=search, page=page, page_size=page_size, owner_id=owner_id
+        )
         total_pages = max(1, math.ceil(total / page_size))
         return PaginatedResponse[TenantOut](
             items=[TenantOut.model_validate(item) for item in items],
@@ -35,9 +38,9 @@ class TenantService:
             total_pages=total_pages,
         )
 
-    def get_tenant(self, tenant_id: int) -> TenantOut:
+    def get_tenant(self, tenant_id: int, owner_id: Optional[int] = None) -> TenantOut:
         tenant = self.repo.get_by_id(tenant_id)
-        if not tenant:
+        if not tenant or (owner_id is not None and tenant.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="TENANT_NOT_FOUND",
@@ -45,7 +48,7 @@ class TenantService:
             )
         return TenantOut.model_validate(tenant)
 
-    def create_tenant(self, payload: TenantCreate) -> TenantOut:
+    def create_tenant(self, payload: TenantCreate, owner_id: Optional[int] = None) -> TenantOut:
         existing = self.repo.get_by_email(payload.email)
         if existing:
             raise AppException(
@@ -56,6 +59,7 @@ class TenantService:
 
         data = payload.model_dump()
         data["email"] = payload.email.lower()
+        data["owner_id"] = owner_id
         if data.get("user_id") is None:
             user = self.user_repo.get_by_email(data["email"])
             if user and not self.repo.get_by_user_id(user.id):
@@ -65,9 +69,9 @@ class TenantService:
         created = self.repo.create(tenant)
         return TenantOut.model_validate(created)
 
-    def update_tenant(self, tenant_id: int, payload: TenantUpdate) -> TenantOut:
+    def update_tenant(self, tenant_id: int, payload: TenantUpdate, owner_id: Optional[int] = None) -> TenantOut:
         tenant = self.repo.get_by_id(tenant_id)
-        if not tenant:
+        if not tenant or (owner_id is not None and tenant.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="TENANT_NOT_FOUND",
@@ -91,9 +95,9 @@ class TenantService:
         updated = self.repo.update(tenant)
         return TenantOut.model_validate(updated)
 
-    def delete_tenant(self, tenant_id: int) -> None:
+    def delete_tenant(self, tenant_id: int, owner_id: Optional[int] = None) -> None:
         tenant = self.repo.get_by_id(tenant_id)
-        if not tenant:
+        if not tenant or (owner_id is not None and tenant.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="TENANT_NOT_FOUND",

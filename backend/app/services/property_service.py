@@ -38,6 +38,7 @@ class PropertyService:
         sort_order: str = "desc",
         page: int = 1,
         page_size: int = 10,
+        owner_id: Optional[int] = None,
     ) -> PaginatedResponse[PropertyOut]:
         items, total = self.repo.list_properties(
             search=search,
@@ -48,6 +49,7 @@ class PropertyService:
             sort_order=sort_order,
             page=page,
             page_size=page_size,
+            owner_id=owner_id,
         )
         total_pages = max(1, math.ceil(total / page_size))
         return PaginatedResponse[PropertyOut](
@@ -58,9 +60,9 @@ class PropertyService:
             total_pages=total_pages,
         )
 
-    def get_property_detail(self, property_id: int) -> PropertyDetailOut:
+    def get_property_detail(self, property_id: int, owner_id: Optional[int] = None) -> PropertyDetailOut:
         prop = self.repo.get_by_id(property_id)
-        if not prop:
+        if not prop or (owner_id is not None and prop.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="PROPERTY_NOT_FOUND",
@@ -104,14 +106,14 @@ class PropertyService:
             payment_history=payment_history,
         )
 
-    def create_property(self, payload: PropertyCreate) -> PropertyOut:
-        prop = Property(**payload.model_dump())
+    def create_property(self, payload: PropertyCreate, owner_id: Optional[int] = None) -> PropertyOut:
+        prop = Property(**payload.model_dump(), owner_id=owner_id)
         created = self.repo.create(prop)
         return PropertyOut.model_validate(created)
 
-    def update_property(self, property_id: int, payload: PropertyUpdate) -> PropertyOut:
+    def update_property(self, property_id: int, payload: PropertyUpdate, owner_id: Optional[int] = None) -> PropertyOut:
         prop = self.repo.get_by_id(property_id)
-        if not prop:
+        if not prop or (owner_id is not None and prop.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="PROPERTY_NOT_FOUND",
@@ -124,9 +126,9 @@ class PropertyService:
         updated = self.repo.update(prop)
         return PropertyOut.model_validate(updated)
 
-    def delete_property(self, property_id: int) -> None:
+    def delete_property(self, property_id: int, owner_id: Optional[int] = None) -> None:
         prop = self.repo.get_by_id(property_id)
-        if not prop:
+        if not prop or (owner_id is not None and prop.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="PROPERTY_NOT_FOUND",

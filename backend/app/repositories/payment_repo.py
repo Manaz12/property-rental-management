@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.models.lease import Lease
 from app.models.payment import Payment
+from app.models.property import Property
 
 
 class PaymentRepository:
@@ -42,18 +43,22 @@ class PaymentRepository:
         tenant_id: Optional[int] = None,
         page: int = 1,
         page_size: int = 20,
+        owner_id: Optional[int] = None,
     ) -> Tuple[List[Payment], int]:
         stmt = (
             select(Payment)
             .join(Payment.lease)
+            .join(Lease.property)
             .options(
                 joinedload(Payment.lease).joinedload(Lease.property),
                 joinedload(Payment.lease).joinedload(Lease.tenant),
             )
         )
-        count_stmt = select(func.count()).select_from(Payment).join(Payment.lease)
+        count_stmt = select(func.count()).select_from(Payment).join(Payment.lease).join(Lease.property)
 
         filters = []
+        if owner_id is not None:
+            filters.append(Property.owner_id == owner_id)
         if status:
             filters.append(Payment.status == status)
         if month:
@@ -82,17 +87,26 @@ class PaymentRepository:
         )
         return items, total
 
-    def list_overdue_candidates(self, today: date) -> List[Payment]:
-        stmt = select(Payment).where(
-            Payment.due_date < today,
-            Payment.status.in_(["PENDING", "PARTIAL"]),
-            Payment.amount_paid < Payment.amount_due,
-        )
-        return list(self.db.scalars(stmt).all())
-
-    def list_unpaid_for_reminders(self) -> List[Payment]:
+    def list_overdue_candidates(self, today: date, owner_id: Optional[int] = None) -> List[Payment]:
         stmt = (
             select(Payment)
+            .join(Payment.lease)
+            .join(Lease.property)
+            .where(
+                Payment.due_date < today,
+                Payment.status.in_(["PENDING", "PARTIAL"]),
+                Payment.amount_paid < Payment.amount_due,
+            )
+        )
+        if owner_id is not None:
+            stmt = stmt.where(Property.owner_id == owner_id)
+        return list(self.db.scalars(stmt).all())
+
+    def list_unpaid_for_reminders(self, owner_id: Optional[int] = None) -> List[Payment]:
+        stmt = (
+            select(Payment)
+            .join(Payment.lease)
+            .join(Lease.property)
             .options(
                 joinedload(Payment.lease).joinedload(Lease.property),
                 joinedload(Payment.lease).joinedload(Lease.tenant),
@@ -102,6 +116,8 @@ class PaymentRepository:
                 Payment.amount_paid < Payment.amount_due,
             )
         )
+        if owner_id is not None:
+            stmt = stmt.where(Property.owner_id == owner_id)
         return list(self.db.scalars(stmt).all())
 
     def list_by_tenant(self, tenant_id: int) -> List[Payment]:

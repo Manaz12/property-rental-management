@@ -47,6 +47,7 @@ def list_reminders(
         stage=stage,
         page=page,
         page_size=page_size,
+        owner_id=None if is_tenant else current_user.id,
     )
 
 
@@ -127,7 +128,7 @@ def send_reminder(
 )
 def run_reminder_job(
     auto_send: bool = Query(default=True),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ReminderRunResponse:
-    return ReminderService(db).run_daily_reminders(auto_send=auto_send)
+    return ReminderService(db).run_daily_reminders(auto_send=auto_send, owner_id=admin.id)

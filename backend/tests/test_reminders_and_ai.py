@@ -34,7 +34,7 @@ def test_ai_output_validation_guardrail() -> None:
 
 
 def test_reminder_preview_queue_edit_send_and_idempotency(
-    client: TestClient, db_session: Session, admin_headers: dict[str, str]
+    client: TestClient, db_session: Session, admin_user, admin_headers: dict[str, str]
 ) -> None:
     prop = Property(
         title="Harbor Studio",
@@ -46,12 +46,14 @@ def test_reminder_preview_queue_edit_send_and_idempotency(
         monthly_rent=1800.0,
         security_deposit=3600.0,
         status="OCCUPIED",
+        owner_id=admin_user.id,
     )
     tenant = Tenant(
         full_name="Evan Wright",
         email="evan@example.com",
         phone="+1-555-8888",
         id_proof_number="DL-8888",
+        owner_id=admin_user.id,
     )
     db_session.add_all([prop, tenant])
     db_session.flush()

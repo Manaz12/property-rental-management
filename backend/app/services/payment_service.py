@@ -59,6 +59,7 @@ class PaymentService:
         tenant_id: Optional[int] = None,
         page: int = 1,
         page_size: int = 20,
+        owner_id: Optional[int] = None,
     ) -> PaginatedResponse[PaymentOut]:
         items, total = self.repo.list_payments(
             status=status_filter,
@@ -67,6 +68,7 @@ class PaymentService:
             tenant_id=tenant_id,
             page=page,
             page_size=page_size,
+            owner_id=owner_id,
         )
         total_pages = max(1, math.ceil(total / page_size))
         return PaginatedResponse[PaymentOut](
@@ -171,9 +173,9 @@ class PaymentService:
         updated = self.repo.update(payment)
         return self._to_payment_out(updated)
 
-    def refresh_overdue_statuses(self, today: Optional[date] = None) -> int:
+    def refresh_overdue_statuses(self, today: Optional[date] = None, owner_id: Optional[int] = None) -> int:
         ref_date = today or date.today()
-        candidates = self.repo.list_overdue_candidates(ref_date)
+        candidates = self.repo.list_overdue_candidates(ref_date, owner_id=owner_id)
         updated_count = 0
         for payment in candidates:
             payment.status = "OVERDUE"
@@ -182,14 +184,14 @@ class PaymentService:
         return updated_count
 
     def generate_monthly_dues(
-        self, year: Optional[int] = None, month: Optional[int] = None
+        self, year: Optional[int] = None, month: Optional[int] = None, owner_id: Optional[int] = None
     ) -> GenerateDuesResponse:
         today = date.today()
         target_year = year or today.year
         target_month = month or today.month
         _, last_day = calendar.monthrange(target_year, target_month)
 
-        active_leases = self.lease_repo.list_active_leases()
+        active_leases = self.lease_repo.list_active_leases(owner_id=owner_id)
         created_count = 0
 
         for lease in active_leases:
@@ -214,7 +216,7 @@ class PaymentService:
             self.repo.create(payment)
             created_count += 1
 
-        overdue_updated = self.refresh_overdue_statuses(today)
+        overdue_updated = self.refresh_overdue_statuses(today, owner_id=owner_id)
         return GenerateDuesResponse(
             created_count=created_count,
             overdue_updated_count=overdue_updated,
@@ -231,6 +233,7 @@ class PaymentService:
         month: Optional[str] = None,
         property_id: Optional[int] = None,
         tenant_id: Optional[int] = None,
+        owner_id: Optional[int] = None,
     ) -> str:
         items, _ = self.repo.list_payments(
             status=status_filter,
@@ -239,6 +242,7 @@ class PaymentService:
             tenant_id=tenant_id,
             page=1,
             page_size=5000,
+            owner_id=owner_id,
         )
         output = StringIO()
         writer = csv.writer(output)

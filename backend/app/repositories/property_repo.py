@@ -25,11 +25,14 @@ class PropertyRepository:
         sort_order: str = "desc",
         page: int = 1,
         page_size: int = 10,
+        owner_id: Optional[int] = None,
     ) -> Tuple[List[Property], int]:
         stmt = select(Property)
         count_stmt = select(func.count()).select_from(Property)
 
         filters = []
+        if owner_id is not None:
+            filters.append(Property.owner_id == owner_id)
         if search:
             like = f"%{search.strip()}%"
             filters.append(

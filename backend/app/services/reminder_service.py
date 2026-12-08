@@ -96,6 +96,7 @@ class ReminderService:
         stage: Optional[str] = None,
         page: int = 1,
         page_size: int = 20,
+        owner_id: Optional[int] = None,
     ) -> PaginatedResponse[ReminderOut]:
         items, total = self.repo.list_reminders(
             status=status_filter,
@@ -103,6 +104,7 @@ class ReminderService:
             stage=stage,
             page=page,
             page_size=page_size,
+            owner_id=owner_id,
         )
         total_pages = max(1, math.ceil(total / page_size))
         return PaginatedResponse[ReminderOut](
@@ -253,10 +255,13 @@ class ReminderService:
         return self._to_reminder_out(updated)
 
     def run_daily_reminders(
-        self, today: Optional[date] = None, auto_send: bool = True
+        self,
+        today: Optional[date] = None,
+        auto_send: bool = True,
+        owner_id: Optional[int] = None,
     ) -> ReminderRunResponse:
         ref = today or date.today()
-        unpaid_payments = self.payment_repo.list_unpaid_for_reminders()
+        unpaid_payments = self.payment_repo.list_unpaid_for_reminders(owner_id=owner_id)
         created_count = 0
         sent_count = 0
         skipped_count = 0

@@ -6,6 +6,7 @@ from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.lease import Lease
+from app.models.property import Property
 
 
 class LeaseRepository:
@@ -28,12 +29,15 @@ class LeaseRepository:
         )
         return self.db.scalar(stmt)
 
-    def list_active_leases(self) -> List[Lease]:
+    def list_active_leases(self, owner_id: Optional[int] = None) -> List[Lease]:
         stmt = (
             select(Lease)
+            .join(Lease.property)
             .options(joinedload(Lease.property), joinedload(Lease.tenant))
             .where(Lease.status == "ACTIVE")
         )
+        if owner_id is not None:
+            stmt = stmt.where(Property.owner_id == owner_id)
         return list(self.db.scalars(stmt).all())
 
     def list_leases(
@@ -43,11 +47,14 @@ class LeaseRepository:
         tenant_id: Optional[int] = None,
         page: int = 1,
         page_size: int = 20,
+        owner_id: Optional[int] = None,
     ) -> Tuple[List[Lease], int]:
-        stmt = select(Lease).options(joinedload(Lease.property), joinedload(Lease.tenant))
-        count_stmt = select(func.count()).select_from(Lease)
+        stmt = select(Lease).join(Lease.property).options(joinedload(Lease.property), joinedload(Lease.tenant))
+        count_stmt = select(func.count()).select_from(Lease).join(Lease.property)
 
         filters = []
+        if owner_id is not None:
+            filters.append(Property.owner_id == owner_id)
         if status:
             filters.append(Lease.status == status)
         if property_id:

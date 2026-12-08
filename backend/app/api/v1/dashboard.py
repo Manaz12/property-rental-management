@@ -31,10 +31,10 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
     summary="Get dashboard KPIs and overview lists",
 )
 def get_dashboard_summary(
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> DashboardOverviewResponse:
-    return DashboardService(db).get_overview()
+    return DashboardService(db).get_overview(owner_id=admin.id)
 
 
 @router.get(
@@ -44,10 +44,10 @@ def get_dashboard_summary(
 )
 def get_collection_trend(
     months: int = Query(default=6, ge=3, le=12),
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> List[CollectionTrendPoint]:
-    return DashboardService(db).get_collection_trend(months=months)
+    return DashboardService(db).get_collection_trend(months=months, owner_id=admin.id)
 
 
 @router.get(
@@ -56,26 +56,23 @@ def get_collection_trend(
     summary="Get overdue ageing buckets",
 )
 def get_ageing_buckets(
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> List[AgeingBucket]:
-    return DashboardService(db).get_ageing_buckets()
+    return DashboardService(db).get_ageing_buckets(owner_id=admin.id)
 
 
 @router.post(
     "/clear-data",
     response_model=MessageResponse,
-    summary="Clear all sample/portfolio data",
-    description="Deletes all reminders, payments, leases, tenants, and properties while preserving user accounts.",
+    summary="Clear current user's portfolio data",
+    description="Deletes properties and tenants (plus cascading leases, payments, reminders) owned by the current admin.",
 )
 def clear_workspace_data(
-    _admin: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
-    db.execute(delete(Reminder))
-    db.execute(delete(Payment))
-    db.execute(delete(Lease))
-    db.execute(delete(Tenant))
-    db.execute(delete(Property))
+    db.execute(delete(Tenant).where(Tenant.owner_id == admin.id))
+    db.execute(delete(Property).where(Property.owner_id == admin.id))
     db.commit()
-    return MessageResponse(message="All sample data cleared. You can now add your own properties and tenants.")
+    return MessageResponse(message="Workspace data cleared. You can now add your own properties and tenants.")

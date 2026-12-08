@@ -46,6 +46,7 @@ class LeaseService:
         tenant_id: Optional[int] = None,
         page: int = 1,
         page_size: int = 20,
+        owner_id: Optional[int] = None,
     ) -> PaginatedResponse[LeaseOut]:
         items, total = self.repo.list_leases(
             status=status_filter,
@@ -53,6 +54,7 @@ class LeaseService:
             tenant_id=tenant_id,
             page=page,
             page_size=page_size,
+            owner_id=owner_id,
         )
         total_pages = max(1, math.ceil(total / page_size))
         return PaginatedResponse[LeaseOut](
@@ -73,16 +75,16 @@ class LeaseService:
             )
         return self._to_lease_out(lease)
 
-    def create_lease(self, payload: LeaseCreate) -> LeaseOut:
+    def create_lease(self, payload: LeaseCreate, owner_id: Optional[int] = None) -> LeaseOut:
         prop = self.property_repo.get_by_id(payload.property_id)
-        if not prop:
+        if not prop or (owner_id is not None and prop.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="PROPERTY_NOT_FOUND",
                 message=f"Property {payload.property_id} not found.",
             )
         tenant = self.tenant_repo.get_by_id(payload.tenant_id)
-        if not tenant:
+        if not tenant or (owner_id is not None and tenant.owner_id != owner_id):
             raise AppException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 code="TENANT_NOT_FOUND",
