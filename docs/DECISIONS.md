@@ -1,0 +1,8 @@
+# Architecture & Engineering Decisions
+
+1. **Python Compatibility**: Local dev environment runs Python 3.9.11 while Docker/Render run Python 3.11. All backend Python code uses `from __future__ import annotations` and standard compatible typing (`Optional`, `List`, `Dict`) so it runs identically on Python 3.9+ and 3.11+.
+2. **Email Delivery**: Since no Resend or SMTP account is configured, `EMAIL_MODE` defaults to `"log"`, which records notifications in the `reminders` table (in-app notifications) and logs the dispatch via structured logging. Real Resend and SMTP adapters are implemented and documented for one-env-var activation.
+3. **AI Guardrails & Fallback**: Gemini (`gemini-2.5-flash` via `google-genai`) generates personalized rent reminders. Every AI output is validated to ensure it contains the exact expected `amount_due` and `due_date`. If `GEMINI_API_KEY` is unset, the API fails, or validation fails, the system deterministically falls back to a stage-specific template.
+4. **Database**: Production and Docker Compose use PostgreSQL (`psycopg2-binary`). Local unit/integration tests use an isolated SQLite in-memory/temp database (via FastAPI dependency override) so tests run fast and deterministically without requiring a local Docker daemon.
+5. **PDF Receipts**: Generated in-memory using `reportlab` so no external headless browser or system binary (`wkhtmltopdf`) is required in Render's Docker container.
+6. **Password Hashing**: Uses `bcrypt` directly (or `passlib[bcrypt]` with pinned `bcrypt==4.0.1` / direct `bcrypt`) to avoid `passlib` + `bcrypt>=4.1` compatibility issues.
