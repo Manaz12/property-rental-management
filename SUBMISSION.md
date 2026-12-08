@@ -40,6 +40,5 @@
 
 ## Known Limitations
 1. **Email Mode**: Running in `log` / in-app notification mode by default because no Resend or SMTP credentials were configured; enabling real email requires only setting `EMAIL_MODE` and provider credentials (documented in `README.md`).
-2. **Gemini API Key**: `GEMINI_API_KEY` is not set in the live Render environment, so AI reminders currently use the deterministic template fallback (`ai_generated: false`); setting `GEMINI_API_KEY` on Render activates live Gemini generation immediately.
-3. **Render Free Tier Cold Starts**: Render's free web service spins down after inactivity (~30–50s on first request); the frontend automatically retries once on cold-start timeouts.
-4. **Local Docker / Chrome UI Screenshots**: Docker Desktop and Chrome remote debugging (`DevToolsActivePort`) were not available in the local environment, so live verification was performed via HTTP/API end-to-end checks against the deployed Vercel and Render URLs.
+2. **Render Free Tier Cold Starts**: Render's free web service spins down after inactivity (~30–50s on first request); the frontend automatically retries once on cold-start timeouts.
+3. **Local Docker / Chrome UI Screenshots**: Docker Desktop and Chrome remote debugging (`DevToolsActivePort`) were not available in the local environment, so live verification was performed via HTTP/API end-to-end checks against the deployed Vercel and Render URLs.
