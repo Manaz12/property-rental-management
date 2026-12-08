@@ -67,7 +67,7 @@ export function TenantPortalPage() {
             <div>
               <div className="text-xs text-slate-500">Monthly Rent</div>
               <div className="font-semibold text-slate-900 mt-0.5">
-                ${activeLease.monthly_rent.toLocaleString()} (Due day {activeLease.due_day_of_month})
+                ₹{activeLease.monthly_rent.toLocaleString('en-IN')} (Due day {activeLease.due_day_of_month})
               </div>
             </div>
             <div>
@@ -105,8 +105,8 @@ export function TenantPortalPage() {
                 {payments.map((p) => (
                   <tr key={p.id}>
                     <td className="px-4 py-3">{p.due_date}</td>
-                    <td className="px-4 py-3 font-medium">${p.amount_due.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-emerald-700">${p.amount_paid.toLocaleString()}</td>
+                    <td className="px-4 py-3 font-medium">₹{p.amount_due.toLocaleString('en-IN')}</td>
+                    <td className="px-4 py-3 text-emerald-700">₹{p.amount_paid.toLocaleString('en-IN')}</td>
                     <td className="px-4 py-3">
                       <StatusBadge value={p.status} />
                     </td>

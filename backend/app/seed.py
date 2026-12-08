@@ -40,32 +40,32 @@ def seed_database(db: Session) -> None:
     admin_user = User(
         email="admin@demo.com",
         hashed_password=hash_password("Admin@123"),
-        full_name="Alex Morgan (Property Manager)",
+        full_name="Arjun Mehta (Property Manager)",
         role="ADMIN",
     )
     tenant_user = User(
         email="tenant@demo.com",
         hashed_password=hash_password("Tenant@123"),
-        full_name="Jordan Lee",
+        full_name="Rohan Deshmukh",
         role="TENANT",
     )
     db.add_all([admin_user, tenant_user])
     db.flush()
 
-    # 2. 12 Properties
+    # 2. 12 Properties (India)
     properties_data = [
-        ("Skyline Loft 4B", "420 Market St, Apt 4B", "San Francisco", "CA", "94105", "apartment", 2, 2.0, 1150, 3200.0, 6400.0, "OCCUPIED", "Modern corner loft with bay views."),
-        ("Oakwood Family Home", "118 Oakwood Ave", "Austin", "TX", "78704", "house", 3, 2.5, 1950, 2800.0, 5600.0, "OCCUPIED", "Spacious 3BR home with fenced backyard."),
-        ("Harborview Studio 12", "88 Pier Rd, Unit 12", "Seattle", "WA", "98101", "studio", 0, 1.0, 540, 1750.0, 3500.0, "OCCUPIED", "Walkable waterfront studio."),
-        ("Midtown Commercial Suite", "500 Peachtree St, Ste 210", "Atlanta", "GA", "30308", "commercial", 0, 2.0, 2400, 4500.0, 9000.0, "OCCUPIED", "Prime street-level retail/office space."),
-        ("Cedar Creek Townhouse", "74 Cedar Creek Ln", "Denver", "CO", "80202", "house", 3, 2.0, 1700, 2600.0, 5200.0, "OCCUPIED", "Updated kitchen and two-car garage."),
-        ("Riverfront Apartment 9A", "210 River Walk, Apt 9A", "Chicago", "IL", "60601", "apartment", 2, 1.5, 1050, 2400.0, 4800.0, "OCCUPIED", "Steps from transit and riverwalk."),
-        ("Sunridge Duplex", "305 Sunridge Dr", "Phoenix", "AZ", "85004", "house", 2, 2.0, 1300, 1950.0, 3900.0, "OCCUPIED", "Quiet neighborhood with desert landscaping."),
-        ("SoHo Creative Studio", "92 Mercer St, Loft 3", "New York", "NY", "10012", "studio", 1, 1.0, 720, 3400.0, 6800.0, "OCCUPIED", "High ceilings and exposed brick."),
-        ("Tech Park Office B", "1400 Innovation Way", "Austin", "TX", "78758", "commercial", 0, 2.0, 1850, 3800.0, 7600.0, "OCCUPIED", "Turnkey office suite with fiber internet."),
-        ("Maple Grove Apt 2C", "65 Maple Grove, Apt 2C", "Boston", "MA", "02116", "apartment", 1, 1.0, 780, 2300.0, 4600.0, "OCCUPIED", "Hardwood floors and in-unit laundry."),
-        ("Lakeside Villa 7", "901 Lakeshore Blvd", "Austin", "TX", "78746", "house", 4, 3.0, 2600, 3900.0, 7800.0, "AVAILABLE", "Move-in ready luxury home near lake."),
-        ("Downtown Micro-Studio", "15 Main St, Unit 5F", "Seattle", "WA", "98104", "studio", 0, 1.0, 420, 1500.0, 3000.0, "MAINTENANCE", "Undergoing bathroom tile refresh."),
+        ("Indiranagar 2BHK Flat 4B", "100 Feet Rd, HAL 2nd Stage", "Bengaluru", "Karnataka", "560038", "apartment", 2, 2.0, 1180, 38000.0, 150000.0, "OCCUPIED", "Semi-furnished 2BHK near Indiranagar Metro."),
+        ("Bandra West Sea-View 3BHK", "14 Pali Hill, Bandra West", "Mumbai", "Maharashtra", "400050", "apartment", 3, 3.0, 1650, 85000.0, 300000.0, "OCCUPIED", "Spacious 3BHK with covered car parking."),
+        ("HSR Layout Studio 12", "27th Main Rd, Sector 1, HSR Layout", "Bengaluru", "Karnataka", "560102", "studio", 1, 1.0, 560, 22000.0, 80000.0, "OCCUPIED", "Walkable studio ideal for tech professionals."),
+        ("Cyber City Office Suite 210", "DLF CyberHub, Phase 2", "Gurugram", "Haryana", "122002", "commercial", 0, 2.0, 2200, 95000.0, 285000.0, "OCCUPIED", "Plug-and-play commercial office space."),
+        ("Koregaon Park Villa 74", "Lane 6, Koregaon Park", "Pune", "Maharashtra", "411001", "house", 3, 3.0, 2100, 52000.0, 150000.0, "OCCUPIED", "Independent row house with garden."),
+        ("Jubilee Hills Apartment 9A", "Road No. 36, Jubilee Hills", "Hyderabad", "Telangana", "500033", "apartment", 3, 2.5, 1550, 42000.0, 125000.0, "OCCUPIED", "Gated community with clubhouse access."),
+        ("Adyar Independent House", "18 Besant Ave Rd, Adyar", "Chennai", "Tamil Nadu", "600020", "house", 2, 2.0, 1350, 32000.0, 100000.0, "OCCUPIED", "Quiet residential street near Besant Nagar."),
+        ("Koramangala Loft Studio", "80 Feet Rd, 4th Block", "Bengaluru", "Karnataka", "560034", "studio", 1, 1.0, 650, 26000.0, 100000.0, "OCCUPIED", "Bright studio above boutique cafes."),
+        ("HITEC City Commercial B", "14 Madhapur Main Rd", "Hyderabad", "Telangana", "500081", "commercial", 0, 2.0, 1800, 68000.0, 200000.0, "OCCUPIED", "Turnkey office suite with 100% power backup."),
+        ("Noida Sector 62 Flat 2C", "Plot B-12, Sector 62", "Noida", "Uttar Pradesh", "201309", "apartment", 2, 2.0, 1050, 24000.0, 48000.0, "OCCUPIED", "Close to metro station and IT parks."),
+        ("Whitefield Villa 7", "Palm Meadows Rd, Whitefield", "Bengaluru", "Karnataka", "560066", "house", 4, 3.5, 2650, 72000.0, 216000.0, "AVAILABLE", "Move-in ready luxury villa in gated layout."),
+        ("Panampilly Nagar Studio 5F", "Main Ave, Panampilly Nagar", "Kochi", "Kerala", "682036", "studio", 1, 1.0, 480, 16000.0, 48000.0, "MAINTENANCE", "Undergoing painting and bathroom refurbishment."),
     ]
     props = []
     for title, addr, city, state, postal, ptype, beds, baths, sqft, rent, dep, st, desc in properties_data:
@@ -90,16 +90,16 @@ def seed_database(db: Session) -> None:
 
     # 3. 10 Tenants (first one linked to tenant@demo.com)
     tenants_data = [
-        ("Jordan Lee", "tenant@demo.com", "+1-555-0101", "DL-992011", "Sam Lee (+1-555-0199)", tenant_user.id),
-        ("Priya Sharma", "priya.sharma@example.com", "+1-555-0102", "PP-448120", "Raj Sharma (+1-555-0188)", None),
-        ("Marcus Vance", "marcus.vance@example.com", "+1-555-0103", "DL-773190", "Elena Vance (+1-555-0177)", None),
-        ("BrightWave Labs LLC", "billing@brightwavelabs.io", "+1-555-0104", "EIN-82-19402", "Ops Desk (+1-555-0166)", None),
-        ("Sofia Rodriguez", "sofia.rodriguez@example.com", "+1-555-0105", "DL-331094", "Carlos Rodriguez (+1-555-0155)", None),
-        ("Liam O'Connor", "liam.oconnor@example.com", "+1-555-0106", "DL-552019", "Nora O'Connor (+1-555-0144)", None),
-        ("Aisha Patel", "aisha.patel@example.com", "+1-555-0107", "DL-664128", "Dev Patel (+1-555-0133)", None),
-        ("Noah Kim", "noah.kim@example.com", "+1-555-0108", "PP-119283", "Grace Kim (+1-555-0122)", None),
-        ("Apex Design Studio", "accounts@apexdesign.co", "+1-555-0109", "EIN-91-44019", "CFO Office (+1-555-0111)", None),
-        ("Chloe Bennett", "chloe.bennett@example.com", "+1-555-0110", "DL-884012", "Mark Bennett (+1-555-0100)", None),
+        ("Rohan Deshmukh", "tenant@demo.com", "+91-98450-11223", "PAN-ABCD1234E", "Meera Deshmukh (+91-98450-99887)", tenant_user.id),
+        ("Priya Nair", "priya.nair@example.in", "+91-98201-22334", "PAN-EFGH5678J", "Suresh Nair (+91-98201-88776)", None),
+        ("Vikramaditya Rao", "vikram.rao@example.in", "+91-99001-33445", "DL-KA01-20210012", "Ananya Rao (+91-99001-77665)", None),
+        ("BrightWave Tech Pvt Ltd", "accounts@brightwavetech.in", "+91-98111-44556", "GSTIN-07AABCB1234", "Finance Desk (+91-98111-66554)", None),
+        ("Sneha Kulkarni", "sneha.kulkarni@example.in", "+91-97654-55667", "PAN-KLMN9012P", "Rajesh Kulkarni (+91-97654-55443)", None),
+        ("Karthik Reddy", "karthik.reddy@example.in", "+91-98490-66778", "DL-TS09-20200456", "Lakshmi Reddy (+91-98490-44332)", None),
+        ("Aisha Siddiqui", "aisha.siddiqui@example.in", "+91-98400-77889", "PAN-PQRS3456T", "Zaid Siddiqui (+91-98400-33221)", None),
+        ("Siddharth Malhotra", "siddharth.m@example.in", "+91-98802-88990", "PP-Z4481290", "Kiran Malhotra (+91-98802-22110)", None),
+        ("Apex Design Studio LLP", "billing@apexdesign.in", "+91-99491-99001", "GSTIN-36AABCA5678", "Ops Office (+91-99491-11009)", None),
+        ("Anjali Verma", "anjali.verma@example.in", "+91-98180-10112", "PAN-UVWX7890Z", "Deepak Verma (+91-98180-00998)", None),
     ]
     tenants = []
     for name, email, phone, idp, emerg, uid in tenants_data:

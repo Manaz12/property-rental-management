@@ -37,8 +37,8 @@ export function PropertyDetailPage() {
             {data.description && <p className="mt-3 text-sm text-slate-600">{data.description}</p>}
           </div>
           <div className="text-left sm:text-right">
-            <div className="text-2xl font-bold text-slate-900">${data.monthly_rent.toLocaleString()}/mo</div>
-            <div className="text-xs text-slate-500">Deposit: ${data.security_deposit.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-slate-900">₹{data.monthly_rent.toLocaleString('en-IN')}/mo</div>
+            <div className="text-xs text-slate-500">Deposit: ₹{data.security_deposit.toLocaleString('en-IN')}</div>
           </div>
         </div>
       </div>
@@ -64,7 +64,7 @@ export function PropertyDetailPage() {
             <div>
               <div className="text-slate-500 text-xs">Rent & Due Day</div>
               <div className="font-medium text-slate-900 mt-0.5">
-                ${data.active_lease.monthly_rent.toLocaleString()} · Day {data.active_lease.due_day_of_month}
+                ₹{data.active_lease.monthly_rent.toLocaleString('en-IN')} · Day {data.active_lease.due_day_of_month}
               </div>
             </div>
           </div>
@@ -93,8 +93,8 @@ export function PropertyDetailPage() {
                 {data.payment_history.map((p) => (
                   <tr key={p.id}>
                     <td className="px-3 py-2">{p.due_date}</td>
-                    <td className="px-3 py-2">${p.amount_due.toLocaleString()}</td>
-                    <td className="px-3 py-2">${p.amount_paid.toLocaleString()}</td>
+                    <td className="px-3 py-2">₹{p.amount_due.toLocaleString('en-IN')}</td>
+                    <td className="px-3 py-2">₹{p.amount_paid.toLocaleString('en-IN')}</td>
                     <td className="px-3 py-2">{p.paid_date || '-'}</td>
                     <td className="px-3 py-2">
                       <StatusBadge value={p.status} />

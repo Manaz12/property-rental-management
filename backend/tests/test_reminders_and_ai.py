@@ -87,7 +87,7 @@ def test_reminder_preview_queue_edit_send_and_idempotency(
     )
     assert preview.status_code == 200
     assert preview.json()["ai_generated"] is False
-    assert "$1,800.00" in preview.json()["message"]
+    assert "₹1,800.00" in preview.json()["message"]
 
     # Run daily job -> creates and sends 1 reminder
     run1 = client.post("/api/v1/reminders/run", headers=admin_headers)

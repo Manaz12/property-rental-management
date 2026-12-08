@@ -160,8 +160,8 @@ export function PaymentsPage() {
                       <div className="text-xs text-slate-500">{p.property_title}</div>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{p.due_date}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">${p.amount_due.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-emerald-700 font-medium">${p.amount_paid.toLocaleString()}</td>
+                    <td className="px-4 py-3 font-medium text-slate-900">₹{p.amount_due.toLocaleString('en-IN')}</td>
+                    <td className="px-4 py-3 text-emerald-700 font-medium">₹{p.amount_paid.toLocaleString('en-IN')}</td>
                     <td className="px-4 py-3">
                       <StatusBadge value={p.status} />
                     </td>
@@ -237,7 +237,7 @@ export function PaymentsPage() {
               className="space-y-3"
             >
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Amount Paid ($)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Amount Paid (₹)</label>
                 <input
                   type="number"
                   step="0.01"

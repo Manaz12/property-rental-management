@@ -146,7 +146,7 @@ export function RemindersPage() {
               ) : (
                 unpaidPayments.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.tenant_name} — {p.property_title} (${(p.amount_due - p.amount_paid).toLocaleString()} · {p.status})
+                    {p.tenant_name} — {p.property_title} (₹{(p.amount_due - p.amount_paid).toLocaleString('en-IN')} · {p.status})
                   </option>
                 ))
               )}

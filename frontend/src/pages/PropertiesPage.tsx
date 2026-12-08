@@ -217,7 +217,7 @@ export function PropertiesPage() {
                     </td>
                     <td className="px-4 py-3 capitalize text-slate-700">{p.property_type}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
-                      ${p.monthly_rent.toLocaleString()}
+                      ₹{p.monthly_rent.toLocaleString('en-IN')}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge value={p.status} />
@@ -345,7 +345,7 @@ export function PropertiesPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Monthly Rent ($)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Monthly Rent (₹)</label>
                 <input
                   type="number"
                   required
@@ -356,7 +356,7 @@ export function PropertiesPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Security Deposit ($)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Security Deposit (₹)</label>
                 <input
                   type="number"
                   required

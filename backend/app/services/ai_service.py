@@ -35,18 +35,18 @@ def build_template_reminder(
     stage: str,
     tone: str,
 ) -> str:
-    amount_str = f"${amount_remaining:,.2f}"
+    amount_str = f"₹{amount_remaining:,.2f}"
     due_str = due_date.isoformat()
 
     if stage == "BEFORE_DUE_3D":
         return (
             f"Hi {tenant_name}, this is a friendly reminder that your rent of {amount_str} "
-            f"for {property_title} is due on {due_str}. Please let us know if you need any assistance."
+            f"for {property_title} is due on {due_str}. Please pay via UPI or Bank Transfer and let us know if you need any assistance."
         )
     if stage == "DUE_TODAY":
         return (
             f"Hello {tenant_name}, your rent payment of {amount_str} for {property_title} "
-            f"is due today ({due_str}). Please complete your payment at your earliest convenience."
+            f"is due today ({due_str}). Please complete your payment via UPI/NEFT at your earliest convenience."
         )
     if stage == "OVERDUE_3D":
         if tone == "friendly":
@@ -62,7 +62,7 @@ def build_template_reminder(
     return (
         f"Urgent notice for {tenant_name}: your rent of {amount_str} for {property_title} "
         f"(due {due_str}) is {max(days_overdue, 7)} days overdue. Please remit payment immediately "
-        f"to avoid potential late fees under your lease agreement."
+        f"to avoid potential late fees under your rental agreement."
     )
 
 
@@ -93,14 +93,14 @@ def generate_reminder_message(
         "You are a professional property management assistant. Write a short, polite, personalized "
         "rent reminder message (2-4 sentences, max 80 words).\n"
         "STRICT RULES:\n"
-        f"- You MUST include the exact amount: ${amount_remaining:,.2f}\n"
+        f"- You MUST include the exact amount: ₹{amount_remaining:,.2f}\n"
         f"- You MUST include the exact due date: {due_date.isoformat()}\n"
-        "- Do NOT invent any late fee dollar amounts, discounts, or dates.\n"
+        "- Do NOT invent any late fee amounts, discounts, or dates.\n"
         "- Do NOT include a subject line or markdown formatting.\n\n"
         f"Context:\n"
         f"- Tenant Name: {tenant_name}\n"
         f"- Property: {property_title}\n"
-        f"- Amount Due: ${amount_remaining:,.2f}\n"
+        f"- Amount Due: ₹{amount_remaining:,.2f}\n"
         f"- Due Date: {due_date.isoformat()}\n"
         f"- Days Overdue: {days_overdue}\n"
         f"- Reminder Stage: {stage}\n"

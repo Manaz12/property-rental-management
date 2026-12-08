@@ -76,14 +76,14 @@ export function DashboardPage() {
     },
     {
       label: 'Collected This Month',
-      value: `$${summary.rent_collected_this_month.toLocaleString()}`,
-      sub: `Expected: $${summary.expected_rent_this_month.toLocaleString()}`,
+      value: `₹${summary.rent_collected_this_month.toLocaleString('en-IN')}`,
+      sub: `Expected: ₹${summary.expected_rent_this_month.toLocaleString('en-IN')}`,
       icon: CheckCircle2,
       color: 'bg-emerald-50 text-emerald-600',
     },
     {
       label: 'Outstanding Dues',
-      value: `$${summary.outstanding_dues.toLocaleString()}`,
+      value: `₹${summary.outstanding_dues.toLocaleString('en-IN')}`,
       sub: 'Pending, partial & overdue',
       icon: DollarSign,
       color: 'bg-amber-50 text-amber-600',
@@ -135,8 +135,8 @@ export function DashboardPage() {
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="expected" name="Expected ($)" fill="#94a3b8" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="collected" name="Collected ($)" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="expected" name="Expected (₹)" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="collected" name="Collected (₹)" fill="#4f46e5" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -171,7 +171,7 @@ export function DashboardPage() {
                 <XAxis dataKey="bucket" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="amount" name="Overdue Amount ($)" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="amount" name="Overdue Amount (₹)" fill="#f43f5e" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -191,7 +191,7 @@ export function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-semibold text-rose-600">
-                      ${lp.total_overdue_amount.toLocaleString()}
+                      ₹{lp.total_overdue_amount.toLocaleString('en-IN')}
                     </span>
                     <StatusBadge value={lp.risk_level} />
                   </div>
@@ -220,7 +220,7 @@ export function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-semibold text-slate-900">
-                      ${item.amount_remaining.toLocaleString()}
+                      ₹{item.amount_remaining.toLocaleString('en-IN')}
                     </span>
                     <StatusBadge value={item.status} />
                   </div>
@@ -246,7 +246,7 @@ export function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-semibold text-emerald-600">
-                      +${rp.amount_paid.toLocaleString()}
+                      +₹{rp.amount_paid.toLocaleString('en-IN')}
                     </span>
                     <StatusBadge value={rp.status} />
                   </div>

@@ -81,15 +81,15 @@ def build_payment_receipt_pdf(payment: Payment) -> bytes:
     c.setFillColor(colors.HexColor("#0f172a"))
     c.setFont("Helvetica-Bold", 11)
     c.drawString(1.0 * inch, y - 0.25 * inch, "Amount Due:")
-    c.drawRightString(width - 1.0 * inch, y - 0.25 * inch, f"${payment.amount_due:,.2f}")
+    c.drawRightString(width - 1.0 * inch, y - 0.25 * inch, f"INR {payment.amount_due:,.2f}")
 
     c.drawString(1.0 * inch, y - 0.55 * inch, "Amount Paid:")
     c.setFillColor(colors.HexColor("#15803d"))
-    c.drawRightString(width - 1.0 * inch, y - 0.55 * inch, f"${payment.amount_paid:,.2f}")
+    c.drawRightString(width - 1.0 * inch, y - 0.55 * inch, f"INR {payment.amount_paid:,.2f}")
 
     c.setFillColor(colors.HexColor("#0f172a"))
     c.drawString(1.0 * inch, y - 0.85 * inch, "Balance Remaining:")
-    c.drawRightString(width - 1.0 * inch, y - 0.85 * inch, f"${remaining:,.2f}")
+    c.drawRightString(width - 1.0 * inch, y - 0.85 * inch, f"INR {remaining:,.2f}")
 
     # Footer
     c.setFont("Helvetica-Oblique", 9)

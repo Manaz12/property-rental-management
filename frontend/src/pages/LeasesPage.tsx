@@ -144,7 +144,7 @@ export function LeasesPage() {
                       {l.start_date} → {l.end_date}
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
-                      ${l.monthly_rent.toLocaleString()}
+                      ₹{l.monthly_rent.toLocaleString('en-IN')}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge value={l.status} />
@@ -199,7 +199,7 @@ export function LeasesPage() {
                   <option value={0}>Select property...</option>
                   {availProps?.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.title} (${p.monthly_rent}/mo)
+                      {p.title} (₹{p.monthly_rent.toLocaleString('en-IN')}/mo)
                     </option>
                   ))}
                 </select>
@@ -244,7 +244,7 @@ export function LeasesPage() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Rent ($)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Rent (₹)</label>
                   <input
                     type="number"
                     required
@@ -267,7 +267,7 @@ export function LeasesPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Deposit ($)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Deposit (₹)</label>
                   <input
                     type="number"
                     required
