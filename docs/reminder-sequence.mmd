@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant S as APScheduler (09:00)
+    participant R as ReminderService
+    participant DB as PostgreSQL
+    participant G as Gemini API
+    participant E as Email/In-App Dispatcher
+
+    S->>R: Trigger run_daily_reminders()
+    R->>DB: Fetch unpaid/overdue payments
+    loop For each payment
+        R->>R: Determine stage (3D before, due today, 3D/7D+ overdue)
+        R->>DB: Check idempotency (payment_id + stage)
+        alt Not yet sent for stage
+            R->>G: Request personalized reminder (amount, due_date, tone)
+            alt Validated (contains exact amount & due_date)
+                G-->>R: Personalized AI message (ai_generated=true)
+            else API unavailable or validation fails
+                R->>R: Use deterministic stage template (ai_generated=false)
+            end
+            R->>DB: Save Reminder (QUEUED)
+            R->>E: Dispatch via EMAIL_MODE (log / resend / smtp)
+            E-->>R: Delivery result
+            R->>DB: Update status=SENT, sent_at
+        end
+    end

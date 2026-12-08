@@ -1,0 +1,82 @@
+erDiagram
+    USERS ||--o| TENANTS : "optional user_id"
+    PROPERTIES ||--o{ LEASES : "has"
+    TENANTS ||--o{ LEASES : "signs"
+    LEASES ||--o{ PAYMENTS : "generates"
+    PAYMENTS ||--o{ REMINDERS : "triggers"
+    TENANTS ||--o{ REMINDERS : "receives"
+
+    USERS {
+        int id PK
+        string email UK
+        string hashed_password
+        string full_name
+        string role
+        boolean is_active
+        datetime created_at
+    }
+    PROPERTIES {
+        int id PK
+        string title
+        string address
+        string city
+        string state
+        string postal_code
+        string property_type
+        int bedrooms
+        float bathrooms
+        int area_sqft
+        float monthly_rent
+        float security_deposit
+        string status
+        text description
+        datetime created_at
+    }
+    TENANTS {
+        int id PK
+        string full_name
+        string email UK
+        string phone
+        string id_proof_number
+        string emergency_contact
+        int user_id FK
+        datetime created_at
+    }
+    LEASES {
+        int id PK
+        int property_id FK
+        int tenant_id FK
+        date start_date
+        date end_date
+        float monthly_rent
+        int due_day_of_month
+        float deposit_paid
+        string status
+        datetime created_at
+    }
+    PAYMENTS {
+        int id PK
+        int lease_id FK
+        float amount_due
+        float amount_paid
+        date due_date
+        date paid_date
+        string method
+        string reference_no
+        string status
+        text notes
+        datetime created_at
+    }
+    REMINDERS {
+        int id PK
+        int payment_id FK
+        int tenant_id FK
+        string stage
+        string channel
+        string tone
+        text message
+        boolean ai_generated
+        string status
+        datetime sent_at
+        datetime created_at
+    }

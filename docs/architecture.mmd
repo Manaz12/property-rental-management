@@ -1,0 +1,10 @@
+flowchart LR
+    User["Browser / React + Vite SPA (Vercel)"] -->|HTTPS REST + JWT| API["FastAPI Backend (Render Docker)"]
+    API -->|SQLAlchemy 2.x / Alembic| DB[("PostgreSQL (Neon)")]
+    API -->|Daily 09:00 Cron| Sched["APScheduler Job"]
+    Sched -->|Generate Personalized Copy| Gemini["Google Gemini API (gemini-2.5-flash)"]
+    Sched -->|Log-only / Resend / SMTP| Email["Email & In-App Notification"]
+    API -->|ReportLab| PDF["PDF Receipt Generator"]
+    GitHub["GitHub Repository"] -->|Push / PR| CI["GitHub Actions (pytest + vitest + lint)"]
+    CI -->|Deploy| API
+    CI -->|Deploy| User
