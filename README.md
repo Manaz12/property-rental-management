@@ -57,6 +57,18 @@
 
 ---
 
+## Live Deployment
+
+- **Live Frontend (Vercel)**: https://property-rental-management-kohl.vercel.app
+- **Live Backend API (Render)**: https://property-rental-api-qu70.onrender.com
+- **Swagger API Docs**: https://property-rental-api-qu70.onrender.com/docs
+- **Health Check**: https://property-rental-api-qu70.onrender.com/health
+- **GitHub Repository**: https://github.com/Manaz12/property-rental-management
+
+> **Note on Free-Tier Cold Starts**: Render's free tier spins down after inactivity (~30–50s wakeup on first request). The React frontend automatically retries initial requests if the backend is waking up.
+
+---
+
 ## Demo Credentials
 
 | Role | Email | Password |
