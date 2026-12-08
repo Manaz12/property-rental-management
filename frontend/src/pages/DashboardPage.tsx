@@ -1,9 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   Building2,
   CheckCircle2,
   DollarSign,
+  Plus,
+  Sparkles,
+  Trash2,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -17,14 +22,30 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { api } from '../api/client';
+import { api, getErrorMessage } from '../api/client';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { StatusBadge } from '../components/StatusBadge';
+import { useToast } from '../context/ToastContext';
 import type { AgeingBucket, CollectionTrendPoint, DashboardOverview } from '../types';
 
 export function DashboardPage() {
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+
   const { data: overview, isLoading } = useQuery({
     queryKey: ['dashboard-summary'],
     queryFn: async () => (await api.get<DashboardOverview>('/dashboard/summary')).data,
+  });
+
+  const clearMutation = useMutation({
+    mutationFn: async () => (await api.post('/dashboard/clear-data')).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+      showToast('Sample data cleared. Ready for your real properties!', 'success');
+      setConfirmClearOpen(false);
+    },
+    onError: (err) => showToast(getErrorMessage(err), 'error'),
   });
 
   const { data: trend = [] } = useQuery({
@@ -99,9 +120,50 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Portfolio Dashboard</h1>
-        <p className="text-sm text-slate-500">Real-time overview of occupancy, rent collections, and overdue risk.</p>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Portfolio Dashboard</h1>
+          <p className="text-sm text-slate-500">Real-time overview of occupancy, rent collections, and overdue risk.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/properties"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Properties
+          </Link>
+          <Link
+            to="/tenants"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Tenants
+          </Link>
+          <Link
+            to="/leases"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Leases
+          </Link>
+          <Link
+            to="/reminders"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-indigo-700 text-xs font-semibold"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            AI Reminders
+          </Link>
+          {summary.total_properties > 0 && (
+            <button
+              onClick={() => setConfirmClearOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Clear Sample Data
+            </button>
+          )}
+        </div>
       </div>
 
       {/* KPIs */}
@@ -256,6 +318,15 @@ export function DashboardPage() {
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Clear All Sample Data?"
+        description="This removes all existing properties, tenants, leases, payments, and reminders so you can start fresh with your own real portfolio."
+        confirmLabel="Yes, Clear All Data"
+        loading={clearMutation.isPending}
+        onConfirm={() => clearMutation.mutate()}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 }

@@ -55,6 +55,17 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
+def get_optional_tenant_id(
+    current_user: User,
+    db: Session,
+) -> tuple[bool, Optional[int]]:
+    """Returns (is_tenant, tenant_id). For ADMIN: (False, None). For TENANT: (True, tenant.id or None)."""
+    if current_user.role == "ADMIN":
+        return False, None
+    tenant = TenantRepository(db).get_by_user_id(current_user.id)
+    return True, (tenant.id if tenant else None)
+
+
 def resolve_tenant_scope(
     current_user: User,
     db: Session,

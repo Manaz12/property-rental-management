@@ -5,7 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, require_admin, resolve_tenant_scope
+from app.api.deps import get_current_user, get_optional_tenant_id, require_admin
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.common import PaginatedResponse
@@ -37,8 +37,10 @@ def list_reminders(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[ReminderOut]:
-    scoped_tenant_id = resolve_tenant_scope(current_user, db)
-    effective_tenant_id = scoped_tenant_id if scoped_tenant_id is not None else tenant_id
+    is_tenant, scoped_tenant_id = get_optional_tenant_id(current_user, db)
+    if is_tenant and scoped_tenant_id is None:
+        return PaginatedResponse(items=[], total=0, page=page, page_size=page_size, total_pages=1)
+    effective_tenant_id = scoped_tenant_id if is_tenant else tenant_id
     return ReminderService(db).list_reminders(
         status_filter=status_filter,
         tenant_id=effective_tenant_id,

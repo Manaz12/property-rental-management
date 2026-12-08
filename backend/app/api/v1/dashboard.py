@@ -3,11 +3,18 @@ from __future__ import annotations
 from typing import List
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
 from app.db.session import get_db
+from app.models.lease import Lease
+from app.models.payment import Payment
+from app.models.property import Property
+from app.models.reminder import Reminder
+from app.models.tenant import Tenant
 from app.models.user import User
+from app.schemas.common import MessageResponse
 from app.schemas.dashboard import (
     AgeingBucket,
     CollectionTrendPoint,
@@ -53,3 +60,22 @@ def get_ageing_buckets(
     db: Session = Depends(get_db),
 ) -> List[AgeingBucket]:
     return DashboardService(db).get_ageing_buckets()
+
+
+@router.post(
+    "/clear-data",
+    response_model=MessageResponse,
+    summary="Clear all sample/portfolio data",
+    description="Deletes all reminders, payments, leases, tenants, and properties while preserving user accounts.",
+)
+def clear_workspace_data(
+    _admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    db.execute(delete(Reminder))
+    db.execute(delete(Payment))
+    db.execute(delete(Lease))
+    db.execute(delete(Tenant))
+    db.execute(delete(Property))
+    db.commit()
+    return MessageResponse(message="All sample data cleared. You can now add your own properties and tenants.")

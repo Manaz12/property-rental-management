@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { Bell, Download, FileText } from 'lucide-react';
+import { Bell, Download, FileText, Info } from 'lucide-react';
 import { api, getErrorMessage } from '../api/client';
 import { StatusBadge } from '../components/StatusBadge';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import type { Lease, PaginatedResponse, Payment, Reminder } from '../types';
 
 export function TenantPortalPage() {
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const { data: leases } = useQuery({
@@ -78,7 +80,16 @@ export function TenantPortalPage() {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-slate-500">No lease linked to your account yet.</p>
+          <div className="flex items-start gap-3 p-4 rounded-lg bg-indigo-50 border border-indigo-200 text-sm text-indigo-900">
+            <Info className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <div>
+              <div className="font-semibold">No lease linked to your account yet</div>
+              <p className="mt-0.5 text-indigo-800">
+                Ask your landlord / property manager to add you as a tenant using your exact email (
+                <span className="font-mono font-semibold">{user?.email}</span>) and create an active lease. Your lease, invoices, and PDF receipts will appear here automatically.
+              </p>
+            </div>
+          </div>
         )}
       </div>
 
